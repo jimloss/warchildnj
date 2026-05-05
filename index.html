@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Warchild NJ — Jersey Shore Surf Forecast</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0b0f1a;
+      --surface: #111827;
+      --surface2: #1a2236;
+      --border: rgba(255,255,255,0.08);
+      --border2: rgba(255,255,255,0.14);
+      --text: #e8edf5;
+      --text2: #8fa3bc;
+      --text3: #566a80;
+      --accent: #a8d8ea;
+      --ocean1: #0a1628;
+      --ocean2: #0d2744;
+      --ocean3: #0f3a5c;
+      --ocean4: #1a5276;
+      --good: #1a8a6c;
+      --warn: #b08a20;
+      --bad: #993c1d;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      min-height: 100vh;
+      padding: 0;
+    }
+
+    .page {
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 20px 16px 40px;
+    }
+
+    /* HERO */
+    .hero {
+      position: relative;
+      width: 100%;
+      height: 240px;
+      background: linear-gradient(160deg, var(--ocean1) 0%, var(--ocean2) 40%, var(--ocean3) 70%, var(--ocean4) 100%);
+      overflow: hidden;
+      border-radius: 16px;
+      display: flex;
+      align-items: flex-end;
+      padding: 22px 24px;
+      margin-bottom: 18px;
+    }
+
+    .hero-waves {
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      height: 90px;
+    }
+
+    .hero-stars {
+      position: absolute;
+      top: 0; left: 0; right: 0; bottom: 0;
+    }
+
+    .hero-title {
+      position: relative;
+      z-index: 2;
+    }
+
+    .hero-title h1 {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 48px;
+      font-weight: 400;
+      color: #e8f4f8;
+      letter-spacing: 4px;
+      line-height: 1;
+      text-shadow: 0 2px 12px rgba(0,0,0,0.5);
+    }
+
+    .hero-title p {
+      font-size: 11px;
+      color: rgba(200,230,240,0.65);
+      letter-spacing: 2.5px;
+      text-transform: uppercase;
+      margin-top: 5px;
+    }
+
+    .hero-badge {
+      position: absolute;
+      top: 18px; right: 18px;
+      font-size: 11px;
+      color: rgba(180,220,240,0.75);
+      letter-spacing: 1px;
+      text-align: right;
+      z-index: 2;
+      line-height: 1.6;
+    }
+
+    /* TABS */
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .tab {
+      flex: 1;
+      padding: 11px;
+      text-align: center;
+      border-radius: 10px;
+      border: 0.5px solid var(--border2);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      background: var(--surface);
+      color: var(--text2);
+      transition: all 0.15s ease;
+      letter-spacing: 0.5px;
+      user-select: none;
+    }
+
+    .tab:hover { background: var(--surface2); color: var(--text); }
+
+    .tab.active {
+      background: var(--ocean2);
+      color: var(--accent);
+      border-color: var(--ocean4);
+    }
+
+    /* PANELS */
+    .spot-panel { display: none; }
+    .spot-panel.active { display: block; }
+
+    /* STATS GRID */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border-radius: 10px;
+      padding: 14px 16px;
+      border: 0.5px solid var(--border);
+    }
+
+    .stat-label {
+      font-size: 10px;
+      color: var(--text3);
+      text-transform: uppercase;
+      letter-spacing: 1.2px;
+      margin-bottom: 7px;
+    }
+
+    .stat-value {
+      font-size: 32px;
+      font-family: 'Bebas Neue', sans-serif;
+      font-weight: 400;
+      color: var(--text);
+      letter-spacing: 1px;
+      line-height: 1;
+    }
+
+    .stat-unit {
+      font-size: 13px;
+      color: var(--text2);
+      font-family: 'DM Sans', sans-serif;
+      margin-left: 3px;
+    }
+
+    .stat-sub {
+      font-size: 12px;
+      color: var(--text2);
+      margin-top: 5px;
+    }
+
+    .condition-bar {
+      height: 2px;
+      border-radius: 2px;
+      margin-top: 10px;
+      opacity: 0.6;
+    }
+
+    /* TIDE SECTION */
+    .tide-section {
+      background: var(--surface);
+      border-radius: 10px;
+      border: 0.5px solid var(--border);
+      padding: 14px 16px;
+      margin-bottom: 10px;
+    }
+
+    .section-label {
+      font-size: 10px;
+      color: var(--text3);
+      text-transform: uppercase;
+      letter-spacing: 1.2px;
+      margin-bottom: 12px;
+    }
+
+    .tide-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 7px 0;
+      border-bottom: 0.5px solid var(--border);
+      font-size: 13px;
+    }
+
+    .tide-row:last-of-type { border-bottom: none; }
+
+    .tide-type {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--text3);
+      min-width: 28px;
+    }
+
+    .tide-time { color: var(--text); font-weight: 500; }
+
+    .tide-height { color: var(--text2); font-size: 12px; }
+
+    /* RATING */
+    .rating-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding-top: 12px;
+      margin-top: 4px;
+      border-top: 0.5px solid var(--border);
+    }
+
+    .rating-label { font-size: 12px; color: var(--text2); }
+
+    .rating-dots { display: flex; gap: 5px; }
+
+    .dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.12);
+    }
+
+    .dot.on { background: var(--good); }
+    .dot.warn { background: var(--warn); }
+
+    .rating-text {
+      font-size: 12px;
+      font-weight: 500;
+      margin-left: 2px;
+    }
+
+    /* FOOTER */
+    .footer {
+      text-align: center;
+      margin-top: 28px;
+      font-size: 10px;
+      color: var(--text3);
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    .footer a { color: var(--text3); text-decoration: none; }
+
+    .updated {
+      font-size: 10px;
+      color: var(--text3);
+      text-align: right;
+      margin-top: 6px;
+      letter-spacing: 0.5px;
+    }
+
+    /* LOADING */
+    .loading {
+      text-align: center;
+      padding: 24px;
+      color: var(--text3);
+      font-size: 13px;
+      animation: pulse 1.5s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.35; }
+    }
+
+    /* MOBILE */
+    @media (max-width: 400px) {
+      .hero { height: 200px; }
+      .hero-title h1 { font-size: 38px; }
+      .stat-value { font-size: 26px; }
+    }
+  </style>
+</head>
+<body>
+<div class="page">
+
+  <div class="hero">
+    <svg class="hero-waves" viewBox="0 0 700 90" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M0,45 C80,15 160,75 240,45 C320,15 400,75 480,45 C560,15 640,75 700,45 L700,90 L0,90 Z" fill="rgba(255,255,255,0.04)"/>
+      <path d="M0,58 C90,28 180,80 270,55 C360,28 450,80 540,55 C610,35 660,68 700,58 L700,90 L0,90 Z" fill="rgba(255,255,255,0.055)"/>
+      <path d="M0,70 C100,50 200,88 300,68 C400,45 500,88 600,68 C640,58 675,78 700,70 L700,90 L0,90 Z" fill="rgba(255,255,255,0.07)"/>
+    </svg>
+    <svg class="hero-stars" viewBox="0 0 480 240" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="60" cy="30" r="1" fill="rgba(255,255,255,0.4)"/>
+      <circle cx="140" cy="18" r="1.2" fill="rgba(255,255,255,0.3)"/>
+      <circle cx="220" cy="38" r="0.8" fill="rgba(255,255,255,0.35)"/>
+      <circle cx="310" cy="14" r="1" fill="rgba(255,255,255,0.25)"/>
+      <circle cx="390" cy="28" r="1.3" fill="rgba(255,255,255,0.3)"/>
+      <circle cx="440" cy="50" r="0.7" fill="rgba(255,255,255,0.2)"/>
+      <circle cx="100" cy="55" r="0.9" fill="rgba(255,255,255,0.2)"/>
+      <circle cx="260" cy="62" r="0.6" fill="rgba(255,255,255,0.15)"/>
+      <circle cx="350" cy="48" r="1" fill="rgba(255,255,255,0.2)"/>
+    </svg>
+    <div class="hero-title">
+      <h1>WARCHILD NJ</h1>
+      <p>Jersey Shore Surf Forecast</p>
+    </div>
+    <div class="hero-badge" id="hero-date"></div>
+  </div>
+
+  <div class="tabs">
+    <div class="tab active" onclick="switchTab('deal')">Deal Beach</div>
+    <div class="tab" onclick="switchTab('asbury')">Asbury Park</div>
+  </div>
+
+  <div id="panel-deal" class="spot-panel active">
+    <div id="deal-content"><div class="loading">Fetching conditions...</div></div>
+  </div>
+  <div id="panel-asbury" class="spot-panel">
+    <div id="asbury-content"><div class="loading">Fetching conditions...</div></div>
+  </div>
+
+  <p class="updated" id="last-updated"></p>
+
+  <div class="footer">
+    Data: NOAA CO-OPS &amp; Open-Meteo &nbsp;·&nbsp; <a href="https://tidesandcurrents.noaa.gov" target="_blank">tidesandcurrents.noaa.gov</a>
+  </div>
+
+</div>
+
+<script>
+  const NOAA_BASE = 'https://api.tidesandcurrents.noaa.gov/api/prod/datagetter';
+  const MARINE_BASE = 'https://marine-api.open-meteo.com/v1/marine';
+  const WEATHER_BASE = 'https://api.open-meteo.com/v1/forecast';
+
+  const spots = {
+    deal:   { name: 'Deal Beach',    noaaStation: '8531680', lat: 40.25, lon: -73.99 },
+    asbury: { name: 'Asbury Park',   noaaStation: '8531680', lat: 40.22, lon: -74.01 }
+  };
+
+  function degToCompass(deg) {
+    const dirs = ['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSW','SW','WSW','W','WNW','NW','NNW'];
+    return dirs[Math.round(deg / 22.5) % 16];
+  }
+
+  function getConditionRating(waveH, windSpd, windDir) {
+    let score = 0;
+    if (waveH >= 1 && waveH <= 4) score += 2;
+    else if (waveH > 4) score += 1;
+    if (windSpd < 10) score += 2;
+    else if (windSpd < 16) score += 1;
+    const offshore = ['W','WNW','NW','NNW','WSW','SW'];
+    if (offshore.includes(windDir)) score += 1;
+    return Math.min(score, 5);
+  }
+
+  function renderSpot(key, wave, wind, tides) {
+    const waveH = wave.waveHeight != null ? wave.waveHeight.toFixed(1) : '--';
+    const wavePeriod = wave.wavePeriod != null ? Math.round(wave.wavePeriod) : '--';
+    const windSpd = wind.speed != null ? Math.round(wind.speed) : '--';
+    const windDir = wind.direction != null ? degToCompass(wind.direction) : '--';
+
+    const rating = (waveH !== '--' && windSpd !== '--' && windDir !== '--')
+      ? getConditionRating(parseFloat(waveH), windSpd, windDir) : 0;
+
+    const ratingColors = ['#566a80','#993c1d','#b08a20','#b08a20','#1a8a6c','#0d5e48'];
+    const ratingLabels = ['No data','Poor','Fair','Good','Great','Epic'];
+
+    const waveColor = parseFloat(waveH) >= 2 ? '#1a5276' : '#566a80';
+    const windColor = windSpd !== '--' && windSpd < 12 ? '#1a8a6c' : windSpd < 18 ? '#b08a20' : '#993c1d';
+
+    let tideRows = '';
+    if (tides.length > 0) {
+      tides.slice(0, 4).forEach(t => {
+        const typeLabel = t.type === 'H' ? 'HI' : 'LO';
+        const timeStr = t.t ? t.t.split(' ')[1].slice(0,5) : '--';
+        const h = t.v ? parseFloat(t.v) : null;
+        const heightFt = h != null ? h.toFixed(1) + ' ft' : '--';
+        tideRows += `
+          <div class="tide-row">
+            <span class="tide-type">${typeLabel}</span>
+            <span class="tide-time">${timeStr}</span>
+            <span class="tide-height">${heightFt}</span>
+          </div>`;
+      });
+    } else {
+      tideRows = `<div class="tide-row"><span style="color:var(--text3);font-size:12px;">No tide data available</span></div>`;
+    }
+
+    const dots = Array.from({length: 5}, (_, i) => {
+      const cls = i < rating ? (rating >= 4 ? 'dot on' : 'dot warn') : 'dot';
+      return `<div class="${cls}"></div>`;
+    }).join('');
+
+    return `
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-label">Wave height</div>
+          <div class="stat-value">${waveH}<span class="stat-unit">ft</span></div>
+          <div class="stat-sub">Period: ${wavePeriod}s</div>
+          <div class="condition-bar" style="background:${waveColor};"></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Wind</div>
+          <div class="stat-value">${windSpd}<span class="stat-unit">mph</span></div>
+          <div class="stat-sub">${windDir}</div>
+          <div class="condition-bar" style="background:${windColor};"></div>
+        </div>
+      </div>
+      <div class="tide-section">
+        <div class="section-label">Tides today</div>
+        ${tideRows}
+        <div class="rating-row">
+          <span class="rating-label">Conditions:</span>
+          <div class="rating-dots">${dots}</div>
+          <span class="rating-text" style="color:${ratingColors[rating]}">${ratingLabels[rating]}</span>
+        </div>
+      </div>
+    `;
+  }
+
+  async function fetchWave(lat, lon) {
+    const url = `${MARINE_BASE}?latitude=${lat}&longitude=${lon}&hourly=wave_height,wave_period&wind_speed_unit=mph&length_unit=imperial&timezone=America%2FNew_York&forecast_days=1`;
+    const res = await fetch(url);
+    const data = await res.json();
+    const hour = new Date().getHours();
+    return {
+      waveHeight: data.hourly?.wave_height?.[hour] ?? null,
+      wavePeriod: data.hourly?.wave_period?.[hour] ?? null
+    };
+  }
+
+  async function fetchWind(lat, lon) {
+    const url = `${WEATHER_BASE}?latitude=${lat}&longitude=${lon}&hourly=wind_speed_10m,wind_direction_10m&wind_speed_unit=mph&timezone=America%2FNew_York&forecast_days=1`;
+    const res = await fetch(url);
+    const data = await res.json();
+    const hour = new Date().getHours();
+    return {
+      speed: data.hourly?.wind_speed_10m?.[hour] ?? null,
+      direction: data.hourly?.wind_direction_10m?.[hour] ?? null
+    };
+  }
+
+  async function fetchTides(stationId) {
+    const today = new Date();
+    const pad = n => String(n).padStart(2,'0');
+    const dateStr = `${today.getFullYear()}${pad(today.getMonth()+1)}${pad(today.getDate())}`;
+    const url = `${NOAA_BASE}?begin_date=${dateStr}&end_date=${dateStr}&station=${stationId}&product=predictions&datum=MLLW&time_zone=lst_ldt&interval=hilo&units=english&application=warchildnj&format=json`;
+    const res = await fetch(url);
+    const data = await res.json();
+    return data.predictions || [];
+  }
+
+  function switchTab(key) {
+    document.querySelectorAll('.tab').forEach((t, i) => {
+      t.classList.toggle('active', (i === 0 && key === 'deal') || (i === 1 && key === 'asbury'));
+    });
+    document.querySelectorAll('.spot-panel').forEach(p => p.classList.remove('active'));
+    document.getElementById(`panel-${key}`).classList.add('active');
+  }
+
+  async function loadSpot(key) {
+    const spot = spots[key];
+    const el = document.getElementById(`${key}-content`);
+    try {
+      const [wave, wind, tides] = await Promise.all([
+        fetchWave(spot.lat, spot.lon),
+        fetchWind(spot.lat, spot.lon),
+        fetchTides(spot.noaaStation)
+      ]);
+      el.innerHTML = renderSpot(key, wave, wind, tides);
+    } catch (e) {
+      el.innerHTML = `<div class="loading" style="animation:none;">Could not load data. Check your connection.</div>`;
+    }
+  }
+
+  async function init() {
+    const now = new Date();
+    document.getElementById('hero-date').innerHTML =
+      now.toLocaleDateString('en-US', { weekday:'short', month:'short', day:'numeric' }) +
+      '<br>' + now.toLocaleTimeString('en-US', { hour:'numeric', minute:'2-digit' });
+    document.getElementById('last-updated').textContent =
+      'Updated ' + now.toLocaleTimeString('en-US', { hour:'numeric', minute:'2-digit' });
+    await Promise.all([loadSpot('deal'), loadSpot('asbury')]);
+  }
+
+  init();
+</script>
+</body>
+</html>
